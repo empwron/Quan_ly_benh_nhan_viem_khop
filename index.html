@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.75">
+    <title>Quản Lý Bệnh Nhân Viêm Khớp</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <button id="btn-export" class="btn-main" onclick="openExportModal()">DUYỆT & XUẤT</button>
+        </div>
+        <div class="header-tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'tab-info')">Info</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-vitri')">Vị trí</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-hoatdong')">Hoạt động</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-tonthuong')">Tổn thương</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-dieutri')">Điều trị</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-khac')">Khác</button>
+        </div>
+        <div class="header-right">
+    <p>
+        <span class="author-name">Designed by Minh Tran Binh, MD</span><br>
+        Contact: m.d.binhminhtran@gmail.com
+    </p>
+</div>
+    </header>
+
+    <div class="main-container">
+
+        <div id="tab-info" class="tab-content" style="display: block;">
+            <div class="section">
+                <h3>Thông tin bệnh nhân</h3>
+                <div class="grid-3">
+                    <input type="text" id="pt-name" placeholder="Họ tên">
+                    <input type="text" id="pt-yob" placeholder="Năm sinh">
+                    <input type="text" id="pt-id" placeholder="Mã hồ sơ (Sẽ dùng làm Caption ảnh)">
+                </div>
+                <div class="grid-2">
+                    <input type="text" id="pt-hospital" placeholder="Bệnh viện">
+                    <input type="text" id="pt-dept" placeholder="Khoa phòng">
+                </div>
+                <div class="row align-center">
+                    <label style="font-weight:bold; margin-right: 10px;">Giới tính:</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="gender-male" class="gender-chk" onclick="onlyOne(this, 'gender-chk')"> <label for="gender-male">Nam</label>
+                        <input type="checkbox" id="gender-female" class="gender-chk" onclick="onlyOne(this, 'gender-chk')"> <label for="gender-female">Nữ</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Tiền sử bệnh lý</h3>
+                <div id="history-container">
+                    <div class="history-grid-header">
+                        <span>Bệnh lý</span>
+                        <span>Điều trị hiện tại</span>
+                        <span>Thời gian (Năm)</span>
+                    </div>
+                    <div class="history-row">
+                        <input type="text" placeholder="Bệnh thứ nhất" class="history-name">
+                        <input type="text" placeholder="Điều trị hiện tại" class="history-rx">
+                        <select class="history-year year-select"></select>
+                    </div>
+                    <div class="history-row">
+                        <input type="text" placeholder="Bệnh thứ hai" class="history-name">
+                        <input type="text" placeholder="Điều trị hiện tại" class="history-rx">
+                        <select class="history-year year-select"></select>
+                    </div>
+                    <div class="history-row">
+                        <input type="text" placeholder="Bệnh thứ ba" class="history-name">
+                        <input type="text" placeholder="Điều trị hiện tại" class="history-rx">
+                        <select class="history-year year-select"></select>
+                    </div>
+                </div>
+                <div class="add-btn-wrapper">
+                    <button class="add-btn" onclick="addHistoryRow()">+</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Bệnh sử và diễn tiến</h3>
+                <h4>Lý do vào viện</h4>
+                <div id="admission-reasons" class="checkbox-grid">
+                    <label><input type="checkbox" value="Đau khớp"> Đau khớp</label>
+                    <label><input type="checkbox" value="Sưng khớp"> Sưng khớp</label>
+                    <label><input type="checkbox" value="Cứng khớp buổi sáng"> Cứng khớp sáng</label>
+                    <label><input type="checkbox" value="Sốt"> Sốt</label>
+                    <label><input type="checkbox" value="Ban da"> Ban da</label>
+                    <label><input type="checkbox" value="Yếu cơ"> Yếu cơ</label>
+                </div>
+                <div class="add-btn-wrapper">
+                    <button class="add-btn" onclick="addReason()">+</button>
+                </div>
+                
+                <h4>Bệnh sử</h4>
+                <textarea id="medical-history-text" rows="5" placeholder="Mô tả bệnh sử chi tiết..."></textarea>
+            </div>
+        </div>
+
+        <div id="tab-vitri" class="tab-content">
+            <div class="toolbar">
+                <button onclick="resetCanvas()" class="btn-tool">Reset All</button>
+                <button onclick="undoCanvas()" class="btn-tool">Undo</button>
+                <button onclick="saveBodyMap()" class="btn-confirm">Lưu trạng thái</button>
+            </div>
+            
+            <div class="canvas-wrapper" id="body-map-container">
+                <img src="humanwhiteframe.png" alt="Body Map" id="human-img">
+                <canvas id="body-canvas"></canvas>
+            </div>
+            
+            <div id="vas-popup" class="hidden">
+                <h4>Đánh giá mức độ đau (VAS)</h4>
+                <div style="background: linear-gradient(to right, green, yellow, red); height: 10px; border-radius: 5px; margin-bottom:5px;"></div>
+                <input type="range" id="vas-slider" min="0" max="10" step="1" value="0" oninput="updateVasVal(this.value)">
+                <p class="vas-display">Điểm VAS: <span id="vas-val">0</span></p>
+                
+                <div id="hand-joint-options" class="hidden">
+                    <p><strong>Vị trí cụ thể (Bàn tay):</strong></p>
+                    <div class="checkbox-grid-small">
+                        <label><input type="checkbox" id="joint-mcp"> MCP</label>
+                        <label><input type="checkbox" id="joint-pip"> PIP</label>
+                        <label><input type="checkbox" id="joint-dip"> DIP</label>
+                        <label><input type="checkbox" id="joint-wrist"> Cổ tay</label>
+                    </div>
+                </div>
+
+                <div class="popup-actions">
+                    <button class="btn-main-small" onclick="confirmVAS()">Xác nhận</button>
+                    <button class="btn-cancel" onclick="closeVAS()">Hủy</button>
+                </div>
+            </div>
+
+            <div class="section" style="margin-top: 20px;">
+                <h4>Ảnh lâm sàng khác (Dán/Tải lên)</h4>
+                <div class="upload-area" id="loc-upload-area">
+                    <p>Dán ảnh (Ctrl+V) hoặc Click để tải lên</p>
+                    <input type="file" accept="image/*" multiple hidden id="loc-file-input">
+                    <div id="loc-preview" class="image-preview-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-hoatdong" class="tab-content">
+            <div class="section">
+                <h3>Xét nghiệm miễn dịch & Viêm</h3>
+                <div class="grid-3" id="lab-container">
+                    <div class="lab-item"><label>CRP (mg/dL)</label><input type="text" id="lab-crp" data-label="CRP"></div>
+                    <div class="lab-item"><label>ESR (mm/h)</label><input type="text" id="lab-esr" data-label="ESR"></div>
+                    <div class="lab-item"><label>ANA</label><input type="text" data-label="ANA"></div>
+                    <div class="lab-item"><label>Anti-dsDNA (IU/mL)</label><input type="text" data-label="Anti-dsDNA"></div>
+                    <div class="lab-item"><label>RF (IU/mL)</label><input type="text" data-label="RF"></div>
+                    <div class="lab-item"><label>Anti-CCP (U/mL)</label><input type="text" data-label="Anti-CCP"></div>
+                    <div class="lab-item"><label>C3 (g/L)</label><input type="text" data-label="C3"></div>
+                    <div class="lab-item"><label>C4 (g/L)</label><input type="text" data-label="C4"></div>
+                    <div class="lab-item"><label>Khác</label><input type="text" data-label="Khác"></div>
+                </div>
+                 <div class="add-btn-wrapper">
+                    <button class="add-btn" onclick="addLab()">+</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Thang điểm hoạt động bệnh</h3>
+                
+                <div class="toggle-container">
+                    <span class="toggle-label">DAS28-ESR</span>
+                    <label class="switch">
+                        <input type="checkbox" onclick="togglePanel('das28-panel')">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div id="das28-panel" class="panel">
+                    <div class="score-input-grid">
+                        <label>Số khớp đau (TJC28): <input type="number" id="das28-tjc" min="0" max="28"></label>
+                        <label>Số khớp sưng (SJC28): <input type="number" id="das28-sjc" min="0" max="28"></label>
+                        <label>ESR (mm/h): <input type="number" id="das28-esr-input"></label> 
+                        <label>Đánh giá bệnh nhân (VAS 0-100): <input type="number" id="das28-pt" min="0" max="100"></label>
+                    </div>
+                    <button class="btn-calc" onclick="calcDAS28()">Tính DAS28</button>
+                    <p class="result-text">Kết quả: <span id="das28-result">---</span></p>
+                </div>
+
+                <div class="toggle-container">
+                    <span class="toggle-label">SLEDAI-2K</span>
+                    <label class="switch">
+                        <input type="checkbox" onclick="togglePanel('sledai-panel')">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div id="sledai-panel" class="panel">
+                    <p style="font-size:13px; color:gray;">(Tích chọn các triệu chứng dương tính)</p>
+                    <div id="sledai-items" class="checkbox-grid-col2">
+                        </div>
+                    <p class="result-text">Tổng điểm SLEDAI: <span id="sledai-total">0</span></p>
+                </div>
+
+                <div class="toggle-container">
+                    <span class="toggle-label">BASDAI</span>
+                    <label class="switch">
+                        <input type="checkbox" onclick="togglePanel('basdai-panel')">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div id="basdai-panel" class="panel">
+                    <div class="slider-group">
+                        <label>1. Mệt mỏi (0-10): <input type="number" id="bas1" max="10"></label>
+                        <label>2. Đau cổ/lưng/hông (0-10): <input type="number" id="bas2" max="10"></label>
+                        <label>3. Đau/sưng khớp ngoại vi (0-10): <input type="number" id="bas3" max="10"></label>
+                        <label>4. Đau điểm bám gân (0-10): <input type="number" id="bas4" max="10"></label>
+                        <label>5. Mức độ cứng khớp sáng (0-10): <input type="number" id="bas5" max="10"></label>
+                        <label>6. Thời gian cứng khớp (0-10): <input type="number" id="bas6" max="10"></label>
+                    </div>
+                    <button class="btn-calc" onclick="calcBASDAI()">Tính BASDAI</button>
+                    <p class="result-text">Kết quả: <span id="basdai-result">---</span></p>
+                </div>
+
+                <div class="toggle-container">
+                    <span class="toggle-label">DAPSA (PsA)</span>
+                    <label class="switch">
+                        <input type="checkbox" onclick="togglePanel('dapsa-panel')">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div id="dapsa-panel" class="panel">
+                     <div class="score-input-grid">
+                        <label>TJC (68): <input type="number" id="dapsa-tjc"></label>
+                        <label>SJC (66): <input type="number" id="dapsa-sjc"></label>
+                        <label>Pt GA (0-10): <input type="number" id="dapsa-pt"></label>
+                        <label>Pain (0-10): <input type="number" id="dapsa-pain"></label>
+                        <label>CRP (mg/dL): <input type="number" id="dapsa-crp"></label>
+                    </div>
+                    <button class="btn-calc" onclick="calcDAPSA()">Tính DAPSA</button>
+                    <p class="result-text">Kết quả: <span id="dapsa-result">---</span></p>
+                </div>
+
+                <div class="toggle-container">
+                    <span class="toggle-label">GAS (Gout)</span>
+                    <label class="switch">
+                        <input type="checkbox" onclick="togglePanel('gas-panel')">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div id="gas-panel" class="panel">
+                    <div class="score-input-grid">
+                        <label>VAS Đau (0-10): <input type="number" id="gas-vas"></label>
+                        <label>Số đợt cấp (12 tháng): <input type="number" id="gas-attack"></label>
+                        <label>Hạt Tophi (1=Có, 0=Không): <input type="number" id="gas-tophi" max="1"></label>
+                        <label>Uric Acid (mg/dL): <input type="number" id="gas-sua"></label>
+                    </div>
+                     <button class="btn-calc" onclick="calcGAS()">Tính GAS</button>
+                    <p class="result-text">Kết quả: <span id="gas-result">---</span></p>
+                </div>
+                
+                 <div class="toggle-container">
+                    <span class="toggle-label">Khác (ESSDAI, KOOS)</span>
+                    <label class="switch">
+                        <input type="checkbox" onclick="togglePanel('other-score-panel')">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div id="other-score-panel" class="panel">
+                    <div class="row">
+                        <label>ESSDAI (Nhập điểm tổng): <input type="number" id="essdai-total"></label>
+                    </div>
+                    <div class="row">
+                        <label>KOOS (Nhập điểm tổng): <input type="number" id="koos-total"></label>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="section">
+                <h3>Upload ảnh chấm điểm (Nếu tính tay)</h3>
+                <div class="upload-area" id="activity-upload-area">
+                    <p>Dán ảnh (Ctrl+V) hoặc Click để tải lên</p>
+                    <input type="file" accept="image/*" multiple hidden id="activity-file-input">
+                    <div id="activity-preview" class="image-preview-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-tonthuong" class="tab-content">
+            <div class="section">
+                <h3>Cơ quan tổn thương</h3>
+                <div id="organ-damage-list" class="checkbox-grid-col2">
+                     </div>
+            </div>
+            <div class="section">
+                <h3>Hình ảnh tổn thương / CĐHA</h3>
+                <div class="upload-area" id="damage-upload-area">
+                    <p>Dán ảnh (Ctrl+V) hoặc Click để tải lên</p>
+                    <input type="file" accept="image/*" multiple hidden id="damage-file-input">
+                    <div id="damage-preview" class="image-preview-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-dieutri" class="tab-content">
+            <div class="section">
+                <h3>Chẩn đoán chính & Điều trị</h3>
+                <div class="diagnosis-row">
+                    <div class="input-wrapper" style="flex: 1;">
+                        <label>Mã ICD</label>
+                        <input type="text" id="main-icd" placeholder="Nhập mã..." oninput="autocompleteICD(this, 'main')">
+                        <div id="main-icd-suggestion" class="suggestion-box"></div>
+                    </div>
+                    <div class="input-wrapper" style="flex: 3;">
+                        <label>Tên chẩn đoán</label>
+                        <input type="text" id="main-diag-name" placeholder="Nhập tên bệnh..." oninput="autocompleteName(this, 'main')">
+                        <div id="main-name-suggestion" class="suggestion-box"></div>
+                    </div>
+                </div>
+                
+                <div id="treatment-options-container" class="treatment-box">
+                    <h4>Phác đồ điều trị gợi ý:</h4>
+                    <div id="main-rx-suggestions">
+                        <p style="color:gray; font-style:italic">Vui lòng chọn ICD hoặc tên bệnh để hiện phác đồ...</p>
+                    </div> 
+                    <div class="add-btn-wrapper">
+                        <button class="add-btn" onclick="addCustomTreatment('main-rx-suggestions')">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-khac" class="tab-content">
+            <h3>Bệnh lý đi kèm & Điều trị</h3>
+            <div id="comorbidity-container">
+                </div>
+            <div class="add-btn-wrapper">
+                <button class="add-btn" onclick="addComorbidityFrame()">+ Thêm bệnh kèm</button>
+            </div>
+        </div>
+
+    </div> 
+
+    <div id="export-popup" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Duyệt & Xuất thông tin</h2>
+            <div id="export-preview-text" class="preview-box"></div>
+            <p style="font-weight:bold; margin-top:10px;">Ảnh đính kèm:</p>
+            <div id="export-preview-images" class="preview-images"></div>
+            
+            <div class="modal-actions">
+                <button class="btn-copy" onclick="copyToClipboard()">Sao chép văn bản</button>
+                <button class="btn-telegram" onclick="sendToTelegram()">Gửi Telegram</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
